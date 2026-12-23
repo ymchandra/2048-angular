@@ -1,8 +1,10 @@
-import { Component, OnInit, HostListener } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, HostListener } from '@angular/core';
 import { SUPPORTED_KEYS } from '../../constants/supported-keys';
 import { PlayService } from '../../service/play.service';
 import { Element } from '../../model/element.model';
 import { Direction } from '../../constants/direction';
+
+const SWIPE_THRESHOLD_PX = 30;
 
 /**
  * A component class responsible to create the game board on the page
@@ -10,15 +12,17 @@ import { Direction } from '../../constants/direction';
 @Component({
   selector: 'app-canvas',
   templateUrl: './canvas.component.html',
-  styleUrls: ['./canvas.component.css']
+  styleUrls: ['./canvas.component.css'],
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class CanvasComponent implements OnInit {
 
-  direction = Direction;
   elements: Element[];
   isGameOver: boolean = false;
   score: number = -1;
   gameCompleted: boolean = false;
+  private touchStart: { x: number, y: number } | null = null;
 
   constructor(private playService: PlayService) {
     this.elements = [];
@@ -44,13 +48,32 @@ export class CanvasComponent implements OnInit {
   }
 
   /**
-   * Handles the swipe event on the elements in the canvas.
+   * Records where a touch gesture on the canvas starts.
    *
-   * @param event The swipe event
-   * @param direction The direction of the swipe
+   * @param event The touch start event
    */
-  handleSwipeEvent(event: any, direction: Direction) {
-    this.playGame(direction);
+  handleTouchStart(event: TouchEvent) {
+    const touch = event.changedTouches[0];
+    this.touchStart = touch ? { x: touch.clientX, y: touch.clientY } : null;
+  }
+
+  /**
+   * Detects a swipe from the touch gesture on the canvas and performs the move.
+   *
+   * @param event The touch end event
+   */
+  handleTouchEnd(event: TouchEvent) {
+    const touch = event.changedTouches[0];
+    if (!this.touchStart || !touch) return;
+    const dx = touch.clientX - this.touchStart.x;
+    const dy = touch.clientY - this.touchStart.y;
+    this.touchStart = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_THRESHOLD_PX) return;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      this.playGame(dx > 0 ? Direction.Right : Direction.Left);
+    } else {
+      this.playGame(dy > 0 ? Direction.Down : Direction.Up);
+    }
   }
 
   /**

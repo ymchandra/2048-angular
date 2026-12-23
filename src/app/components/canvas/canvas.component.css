@@ -36,3 +36,6 @@
     margin-top: 10%;
     text-align: justify;
   }
+  .board {
+    touch-action: none;
+  }
