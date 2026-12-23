@@ -1,18 +1,9 @@
-import { NgModule } from '@angular/core';
-import { BrowserModule, HammerModule } from '@angular/platform-browser';
+import { NgModule, provideZoneChangeDetection } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
 
 import { AppComponent } from './app.component';
 import { CanvasComponent } from './components/canvas/canvas.component';
 import { ElementComponent } from './components/element/element.component';
-
-import { HammerGestureConfig, HAMMER_GESTURE_CONFIG } from '@angular/platform-browser';
-import * as Hammer from 'hammerjs';
-
-export class HammerConfig extends HammerGestureConfig {
-  override overrides = <any> {
-    swipe: { direction: Hammer.DIRECTION_ALL },
-  };
-}
 
 @NgModule({
   declarations: [
@@ -21,15 +12,9 @@ export class HammerConfig extends HammerGestureConfig {
     ElementComponent
   ],
   imports: [
-    BrowserModule,
-    HammerModule
+    BrowserModule
   ],
-  providers: [
-    {
-      provide: HAMMER_GESTURE_CONFIG,
-      useClass: HammerConfig,
-    },
-  ],
+  providers: [provideZoneChangeDetection()],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

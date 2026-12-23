@@ -60,10 +60,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "browserTarget": "2048-angular:build:production"
+              "buildTarget": "2048-angular:build:production"
             },
             "development": {
-              "browserTarget": "2048-angular:build:development"
+              "buildTarget": "2048-angular:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -71,7 +71,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "2048-angular:build"
+            "buildTarget": "2048-angular:build"
           }
         },
         "test": {
